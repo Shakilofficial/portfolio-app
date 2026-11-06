@@ -25,7 +25,7 @@ export const PortfolioGalleryCard = ({ item, onOpen }: PortfolioGalleryCardProps
       data-testid="portfolio-card"
       data-slug={item.slug}
       aria-label={`Open ${item.title}`}
-      className="group relative block aspect-[4/5] w-full overflow-hidden bg-[#1c1914] text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c49a56]"
+      className="group bg-surface focus-visible:outline-accent relative block aspect-[4/5] w-full overflow-hidden text-left focus-visible:outline-2 focus-visible:outline-offset-2"
     >
       {cover && isVideo(cover) ? (
         <>
@@ -38,7 +38,7 @@ export const PortfolioGalleryCard = ({ item, onOpen }: PortfolioGalleryCardProps
             onError={() => setFailed(true)}
           />
           <div className="absolute inset-0 flex items-center justify-center bg-black/10 transition-colors duration-300 group-hover:bg-black/20">
-            <Play className="h-10 w-10 text-[#ece6d6]/90" strokeWidth={1.25} />
+            <Play className="text-paper/90 h-10 w-10" strokeWidth={1.25} />
           </div>
         </>
       ) : cover ? (
@@ -55,7 +55,7 @@ export const PortfolioGalleryCard = ({ item, onOpen }: PortfolioGalleryCardProps
       ) : (
         <div className="flex h-full w-full items-center justify-center">
           <span
-            className="text-6xl text-[#ece6d6]/10 italic"
+            className="text-paper/10 text-6xl italic"
             style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}
           >
             {item.title.charAt(0).toUpperCase()}
@@ -69,12 +69,12 @@ export const PortfolioGalleryCard = ({ item, onOpen }: PortfolioGalleryCardProps
         className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-4 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
       >
         <p
-          className="text-base leading-snug text-[#ece6d6] italic"
+          className="text-paper text-base leading-snug italic"
           style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}
         >
           {item.title}
         </p>
-        {mediaCount > 1 && <p className="mt-0.5 text-xs text-[#ece6d6]/60">{mediaCount} images</p>}
+        {mediaCount > 1 && <p className="text-paper/60 mt-0.5 text-xs">{mediaCount} images</p>}
       </div>
     </button>
   )

@@ -54,7 +54,7 @@ export const PortfolioGallery = ({ items, initialOpenSlug }: PortfolioGalleryPro
 
   if (items.length === 0) {
     return (
-      <p className="py-24 text-center text-sm text-[#ece6d6]/50" data-testid="portfolio-empty">
+      <p className="text-paper/50 py-24 text-center text-sm" data-testid="portfolio-empty">
         No portfolio items to display yet.
       </p>
     )

@@ -1,7 +1,6 @@
 "use client"
 
 import { useActionState, useEffect, useRef, useState } from "react"
-import { Lock, Mail, Sparkles } from "lucide-react"
 
 type ActionResult<T> =
   | {
@@ -19,6 +18,7 @@ type CodeData = { redirectUrl: string }
 const NOISE_BG = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`
 
 const RESEND_COOLDOWN_SECONDS = 30
+const FRAUNCES = "var(--font-fraunces), Georgia, serif"
 
 const sendCodeAction = async (
   _prevState: ActionResult<DetailsData> | null,
@@ -80,36 +80,14 @@ const verifyCodeAction = async (
 }
 
 const CardShell = ({ children }: { children: React.ReactNode }) => (
-  <div
-    className="relative w-full max-w-sm overflow-hidden rounded-lg p-5 sm:p-8 lg:p-10"
-    style={{
-      backgroundColor: "var(--color-glass-bg)",
-      backdropFilter: "blur(20px) saturate(180%)",
-      WebkitBackdropFilter: "blur(20px) saturate(180%)",
-      border: "1px solid var(--color-glass-border)",
-      boxShadow: "0 8px 32px 0 rgb(2 14 39 / 0.06), inset 0 1px 0 0 rgb(255 255 255 / 0.45)",
-    }}
-  >
-    <span
-      aria-hidden
-      className="absolute inset-x-0 top-0 h-1"
-      style={{
-        backgroundImage:
-          "linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-2) 100%)",
-      }}
-    />
+  <div className="border-line bg-surface relative w-full max-w-sm border p-6 sm:p-9 lg:p-10">
     {children}
   </div>
 )
 
-const IconBadge = ({ icon }: { icon: React.ReactNode }) => (
-  <div className="flex items-center justify-center">
-    <div
-      className="flex h-12 w-12 items-center justify-center rounded-full sm:h-14 sm:w-14"
-      style={{ backgroundColor: "rgba(0, 201, 255, 0.15)" }}
-    >
-      {icon}
-    </div>
+const ErrorNote = ({ children }: { children: React.ReactNode }) => (
+  <div className="border border-[#5c3324] bg-[#2a1912] px-3 py-2 text-xs leading-relaxed text-[#e4b7a3] sm:text-sm">
+    {children}
   </div>
 )
 
@@ -125,18 +103,11 @@ const SubmitButton = ({
   <button
     type="submit"
     disabled={isPending}
-    className="w-full rounded-sm px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:opacity-90 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
-    style={{ backgroundColor: "var(--ink)" }}
-    onMouseEnter={(e) => {
-      e.currentTarget.style.backgroundColor = "rgba(2, 14, 39, 0.85)"
-    }}
-    onMouseLeave={(e) => {
-      e.currentTarget.style.backgroundColor = "var(--ink)"
-    }}
+    className="bg-paper text-ink hover:bg-accent-hover w-full px-4 py-2.5 text-sm font-medium transition-colors active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
   >
     {isPending ? (
       <span className="flex items-center justify-center gap-2">
-        <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+        <span className="border-ink/30 border-t-ink h-3.5 w-3.5 animate-spin rounded-full border-2" />
         <span>{pendingLabel}</span>
       </span>
     ) : (
@@ -153,33 +124,24 @@ const DetailsStep = ({ onSent }: { onSent: (data: DetailsData) => void }) => {
   }, [state, onSent])
 
   return (
-    <div className="space-y-5 sm:space-y-6">
-      <IconBadge
-        icon={<Lock className="h-6 w-6 sm:h-7 sm:w-7" style={{ color: "var(--color-accent)" }} />}
-      />
-
-      <div className="space-y-2 text-center">
-        <h2 className="font-display text-2xl font-bold sm:text-3xl" style={{ color: "var(--ink)" }}>
-          Access portfolio
+    <div className="space-y-6">
+      <div className="space-y-2">
+        <h2
+          className="text-paper text-2xl italic sm:text-[1.75rem]"
+          style={{ fontFamily: FRAUNCES }}
+        >
+          Request access
         </h2>
-        <p className="text-xs leading-relaxed sm:text-sm" style={{ color: "var(--ink-soft)" }}>
-          Tell us who you are and we&apos;ll email you a one-time code to view our work.
+        <p className="text-paper/55 text-sm leading-relaxed">
+          We&apos;ll email a 6-digit code to confirm it&apos;s you — no account, no password.
         </p>
       </div>
 
-      <form action={formAction} className="space-y-3">
-        {state && !state.success && (
-          <div className="rounded-sm border border-red-500/20 bg-red-500/10 px-3 py-2 text-xs text-red-600 sm:text-sm dark:text-red-400">
-            {state.error}
-          </div>
-        )}
+      <form action={formAction} className="space-y-4">
+        {state && !state.success && <ErrorNote>{state.error}</ErrorNote>}
 
         <div className="space-y-1.5">
-          <label
-            htmlFor="name"
-            className="block text-xs font-semibold sm:text-sm"
-            style={{ color: "var(--ink)" }}
-          >
+          <label htmlFor="name" className="text-paper/70 block text-xs">
             Your name
           </label>
           <input
@@ -188,22 +150,13 @@ const DetailsStep = ({ onSent }: { onSent: (data: DetailsData) => void }) => {
             type="text"
             required
             disabled={isPending}
-            className="w-full rounded-sm border px-3 py-2 text-xs transition-colors focus:ring-1 focus:outline-none disabled:opacity-50 sm:text-sm"
-            style={{
-              backgroundColor: "var(--bg)",
-              color: "var(--ink)",
-              borderColor: "var(--border)",
-            }}
+            className="border-line bg-ink text-paper placeholder:text-paper/30 focus:border-accent w-full border px-3 py-2 text-sm transition-colors focus:outline-none disabled:opacity-50"
             placeholder="Jane Doe"
           />
         </div>
 
         <div className="space-y-1.5">
-          <label
-            htmlFor="email"
-            className="block text-xs font-semibold sm:text-sm"
-            style={{ color: "var(--ink)" }}
-          >
+          <label htmlFor="email" className="text-paper/70 block text-xs">
             Email address
           </label>
           <input
@@ -212,26 +165,20 @@ const DetailsStep = ({ onSent }: { onSent: (data: DetailsData) => void }) => {
             type="email"
             required
             disabled={isPending}
-            className="w-full rounded-sm border px-3 py-2 text-xs transition-colors focus:ring-1 focus:outline-none disabled:opacity-50 sm:text-sm"
-            style={{
-              backgroundColor: "var(--bg)",
-              color: "var(--ink)",
-              borderColor: "var(--border)",
-            }}
+            className="border-line bg-ink text-paper placeholder:text-paper/30 focus:border-accent w-full border px-3 py-2 text-sm transition-colors focus:outline-none disabled:opacity-50"
             placeholder="jane@example.com"
           />
         </div>
 
-        <label className="group flex cursor-pointer items-start gap-2">
+        <label className="flex cursor-pointer items-start gap-2.5">
           <input
             name="consent"
             type="checkbox"
             required
             disabled={isPending}
-            className="mt-0.5 h-4 w-4 cursor-pointer"
-            style={{ accentColor: "var(--color-accent)" }}
+            className="accent-accent mt-0.5 h-3.5 w-3.5 cursor-pointer"
           />
-          <span className="text-xs leading-snug" style={{ color: "var(--ink-soft)" }}>
+          <span className="text-paper/50 text-xs leading-snug">
             I consent to receive communications about this portfolio.
           </span>
         </label>
@@ -239,15 +186,14 @@ const DetailsStep = ({ onSent }: { onSent: (data: DetailsData) => void }) => {
         <SubmitButton isPending={isPending} pendingLabel="Sending code…" label="Send access code" />
       </form>
 
-      <div className="border-t pt-3 text-center" style={{ borderColor: "rgba(2, 14, 39, 0.12)" }}>
-        <p className="text-xs leading-snug" style={{ color: "var(--ink-soft)" }}>
+      <div className="border-line border-t pt-4 text-center">
+        <p className="text-paper/50 text-xs">
           Team member?{" "}
           <a
             href="https://vizualgraphics.com/portal/login"
             target="_blank"
             rel="noopener noreferrer"
-            className="font-semibold transition-colors hover:opacity-80"
-            style={{ color: "var(--color-accent)" }}
+            className="text-accent hover:text-accent-hover underline underline-offset-4 transition-colors"
           >
             Sign in
           </a>
@@ -303,46 +249,28 @@ const CodeStep = ({ email, onBack }: { email: string; onBack: () => void }) => {
   }
 
   return (
-    <div className="space-y-5 sm:space-y-6">
-      <span
-        className="mx-auto flex w-fit items-center gap-1.5 rounded-full px-3 py-1"
-        style={{ backgroundColor: "rgba(0, 201, 255, 0.1)" }}
-      >
-        <Mail className="h-3.5 w-3.5" style={{ color: "var(--color-accent)" }} />
-        <span
-          className="text-[10px] font-bold tracking-wider sm:text-xs"
-          style={{ color: "var(--accent-text)" }}
-        >
+    <div className="space-y-6">
+      <div className="space-y-2">
+        <p className="text-accent text-xs italic" style={{ fontFamily: FRAUNCES }}>
           Check your email
-        </span>
-      </span>
-
-      <div className="space-y-2 text-center">
-        <h2 className="font-display text-2xl font-bold sm:text-3xl" style={{ color: "var(--ink)" }}>
+        </p>
+        <h2
+          className="text-paper text-2xl italic sm:text-[1.75rem]"
+          style={{ fontFamily: FRAUNCES }}
+        >
           Enter your code
         </h2>
-        <p className="text-xs leading-relaxed sm:text-sm" style={{ color: "var(--ink-soft)" }}>
-          We sent a 6-digit code to{" "}
-          <span className="font-semibold" style={{ color: "var(--ink)" }}>
-            {email}
-          </span>
-          . It expires in 10 minutes.
+        <p className="text-paper/55 text-sm leading-relaxed">
+          We sent a 6-digit code to <span className="text-paper">{email}</span>. It expires in 10
+          minutes.
         </p>
       </div>
 
-      <form action={formAction} className="space-y-3">
-        {state && !state.success && (
-          <div className="rounded-sm border border-red-500/20 bg-red-500/10 px-3 py-2 text-xs text-red-600 sm:text-sm dark:text-red-400">
-            {state.error}
-          </div>
-        )}
+      <form action={formAction} className="space-y-4">
+        {state && !state.success && <ErrorNote>{state.error}</ErrorNote>}
 
         <div className="space-y-1.5">
-          <label
-            htmlFor="code"
-            className="block text-xs font-semibold sm:text-sm"
-            style={{ color: "var(--ink)" }}
-          >
+          <label htmlFor="code" className="text-paper/70 block text-xs">
             Access code
           </label>
           <input
@@ -358,11 +286,8 @@ const CodeStep = ({ email, onBack }: { email: string; onBack: () => void }) => {
             onInput={(e) => {
               e.currentTarget.value = e.currentTarget.value.replace(/\D/g, "").slice(0, 6)
             }}
-            className="w-full rounded-sm border px-3 py-3 text-center text-2xl font-semibold transition-colors focus:ring-1 focus:outline-none disabled:opacity-50"
+            className="border-line bg-ink text-paper focus:border-accent w-full border px-3 py-3 text-center text-2xl font-medium transition-colors focus:outline-none disabled:opacity-50"
             style={{
-              backgroundColor: "var(--bg)",
-              color: "var(--ink)",
-              borderColor: "var(--border)",
               letterSpacing: "0.5em",
               fontFamily: "ui-monospace, Menlo, Consolas, monospace",
             }}
@@ -373,15 +298,11 @@ const CodeStep = ({ email, onBack }: { email: string; onBack: () => void }) => {
         <SubmitButton isPending={isPending} pendingLabel="Verifying…" label="Verify & continue" />
       </form>
 
-      <div
-        className="flex items-center justify-between border-t pt-3"
-        style={{ borderColor: "rgba(2, 14, 39, 0.12)" }}
-      >
+      <div className="border-line flex items-center justify-between border-t pt-4">
         <button
           type="button"
           onClick={onBack}
-          className="text-xs font-semibold transition-colors hover:opacity-80 sm:text-sm"
-          style={{ color: "var(--ink-soft)" }}
+          className="text-paper/50 hover:text-paper/80 text-xs transition-colors"
         >
           Use a different email
         </button>
@@ -390,8 +311,7 @@ const CodeStep = ({ email, onBack }: { email: string; onBack: () => void }) => {
           type="button"
           onClick={resend}
           disabled={cooldown > 0 || resendState === "sending"}
-          className="text-xs font-semibold transition-colors hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
-          style={{ color: "var(--color-accent)" }}
+          className="text-accent hover:text-accent-hover text-xs transition-colors disabled:cursor-not-allowed disabled:opacity-50"
         >
           {resendState === "sending"
             ? "Sending…"
@@ -408,91 +328,44 @@ export default function Home() {
   const [details, setDetails] = useState<DetailsData | null>(null)
 
   return (
-    <main
-      className="relative flex min-h-screen items-center justify-center overflow-hidden py-4 sm:py-6 md:py-8"
-      style={{ backgroundColor: "var(--bg)" }}
-    >
+    <main className="bg-ink relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-10 sm:px-6">
       <div
         aria-hidden
-        className="pointer-events-none absolute -top-40 right-0 h-160 w-160 translate-x-1/3 rounded-full blur-[90px]"
-        style={{ background: "radial-gradient(circle, var(--accent-glow) 0%, transparent 70%)" }}
-      />
-
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-[0.03] mix-blend-overlay"
+        className="pointer-events-none absolute inset-0 opacity-[0.035] mix-blend-overlay"
         style={{ backgroundImage: NOISE_BG }}
       />
 
-      <div className="relative mx-auto w-full max-w-6xl px-3 sm:px-6 lg:px-8">
-        <div className="grid gap-6 lg:grid-cols-2 lg:items-center lg:gap-12">
-          {/* Left: Promotional Banner - Hidden on mobile */}
+      <div className="relative mx-auto w-full max-w-5xl">
+        <div className="grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-16">
+          {/* Left: editorial intro — hidden below desktop */}
           <div className="hidden flex-col justify-center space-y-8 lg:flex">
-            <div className="space-y-6">
-              <div
-                className="inline-flex w-fit items-center gap-3 rounded-full px-4 py-2"
-                style={{ backgroundColor: "rgba(0, 201, 255, 0.1)" }}
-              >
-                <Sparkles className="h-5 w-5" style={{ color: "var(--color-accent)" }} />
-                <span
-                  className="text-sm font-semibold tracking-widest uppercase"
-                  style={{ color: "var(--color-accent)" }}
-                >
-                  Curated Collection
-                </span>
-              </div>
-
+            <div className="space-y-5">
               <h1
-                className="font-display text-4xl leading-[1.2] font-black tracking-tight lg:text-5xl"
-                style={{ color: "var(--ink)" }}
+                className="text-paper text-4xl leading-[1.1] italic lg:text-5xl"
+                style={{ fontFamily: FRAUNCES }}
               >
-                Our <span style={{ color: "var(--color-accent)" }}>Exclusive</span> Work
+                The portfolio, by invitation.
               </h1>
-
-              <p
-                className="max-w-lg text-base leading-relaxed font-light lg:text-lg"
-                style={{ color: "var(--ink-soft)" }}
-              >
-                Discover our latest portfolio of retouched photos, product films, and 3D renders
-                crafted for brands worldwide. This exclusive collection showcases projects that
-                define our studio&apos;s aesthetic and technical excellence.
+              <p className="text-paper/55 max-w-md text-base leading-relaxed">
+                Retouching, film, and dimensional work — the full collection. Leave your email and
+                we&apos;ll send a one-time code to let you in.
               </p>
             </div>
 
-            <div
-              className="space-y-3 border-l-2 pl-4"
-              style={{ borderColor: "rgba(0, 201, 255, 0.3)" }}
-            >
-              <h3
-                className="text-xs font-bold tracking-widest uppercase"
-                style={{ color: "var(--ink)" }}
-              >
-                What to expect:
-              </h3>
-              <ul className="space-y-2 text-sm" style={{ color: "var(--ink-soft)" }}>
-                <li className="flex items-start gap-2">
-                  <span className="mt-1 shrink-0 text-xs" style={{ color: "var(--color-accent)" }}>
-                    ◆
-                  </span>
-                  <span>High-resolution portfolio showcase</span>
+            <ul className="divide-line max-w-md space-y-3 divide-y">
+              {[
+                "Full-resolution galleries, project by project",
+                "A code that's yours alone, valid for this visit",
+                "No spam — just the code, once",
+              ].map((line) => (
+                <li key={line} className="text-paper/50 pt-3 text-sm first:pt-0">
+                  {line}
                 </li>
-                <li className="flex items-start gap-2">
-                  <span className="mt-1 shrink-0 text-xs" style={{ color: "var(--color-accent)" }}>
-                    ◆
-                  </span>
-                  <span>A one-time code sent to your inbox — no password to remember</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="mt-1 shrink-0 text-xs" style={{ color: "var(--color-accent)" }}>
-                    ◆
-                  </span>
-                  <span>Full project galleries, curated by client</span>
-                </li>
-              </ul>
-            </div>
+              ))}
+            </ul>
           </div>
 
-          {/* Right: Access Form */}
+          {/* Right: access form */}
           <div className="flex w-full justify-center lg:w-auto">
             <CardShell>
               {details ? (

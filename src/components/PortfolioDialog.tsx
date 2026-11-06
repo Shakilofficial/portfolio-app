@@ -76,7 +76,7 @@ export const PortfolioDialog = ({ items, index, onClose, onNavigate }: Portfolio
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.25 }}
-      className="fixed inset-0 z-110 flex items-center justify-center bg-[#0b0a08]/97"
+      className="bg-stage/97 fixed inset-0 z-110 flex items-center justify-center"
       onClick={onClose}
     >
       <button
@@ -84,14 +84,14 @@ export const PortfolioDialog = ({ items, index, onClose, onNavigate }: Portfolio
         type="button"
         onClick={onClose}
         aria-label="Close"
-        className="absolute top-5 right-5 z-30 flex h-9 w-9 items-center justify-center text-[#ece6d6]/70 transition-colors hover:text-[#ece6d6]"
+        className="text-paper/70 hover:text-paper absolute top-5 right-5 z-30 flex h-9 w-9 items-center justify-center transition-colors"
       >
         <X className="h-5 w-5" strokeWidth={1.5} />
       </button>
 
       {slides.length > 1 && (
         <p
-          className="absolute top-6 left-6 z-30 text-xs text-[#ece6d6]/50 italic"
+          className="text-paper/50 absolute top-6 left-6 z-30 text-xs italic"
           style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}
         >
           {slide + 1} / {slides.length}
@@ -113,7 +113,7 @@ export const PortfolioDialog = ({ items, index, onClose, onNavigate }: Portfolio
             className="relative h-full w-full"
           >
             {!current ? (
-              <div className="flex h-full items-center justify-center text-sm text-[#ece6d6]/50">
+              <div className="text-paper/50 flex h-full items-center justify-center text-sm">
                 No media
               </div>
             ) : current.kind === "video" ? (
@@ -145,7 +145,7 @@ export const PortfolioDialog = ({ items, index, onClose, onNavigate }: Portfolio
               goPrev()
             }}
             aria-label="Previous"
-            className="absolute left-2 z-10 flex h-11 w-11 items-center justify-center text-[#ece6d6]/50 transition-colors hover:text-[#ece6d6] sm:left-4"
+            className="text-paper/50 hover:text-paper absolute left-2 z-10 flex h-11 w-11 items-center justify-center transition-colors sm:left-4"
           >
             <ArrowLeft className="h-6 w-6" strokeWidth={1.25} />
           </button>
@@ -158,7 +158,7 @@ export const PortfolioDialog = ({ items, index, onClose, onNavigate }: Portfolio
               goNext()
             }}
             aria-label="Next"
-            className="absolute right-2 z-10 flex h-11 w-11 items-center justify-center text-[#ece6d6]/50 transition-colors hover:text-[#ece6d6] sm:right-4"
+            className="text-paper/50 hover:text-paper absolute right-2 z-10 flex h-11 w-11 items-center justify-center transition-colors sm:right-4"
           >
             <ArrowRight className="h-6 w-6" strokeWidth={1.25} />
           </button>
@@ -178,7 +178,7 @@ export const PortfolioDialog = ({ items, index, onClose, onNavigate }: Portfolio
               aria-label={`Go to image ${i + 1}`}
               onClick={() => setSlide(i)}
               className={`h-1.5 rounded-full transition-all ${
-                i === slide ? "w-5 bg-[#c49a56]" : "w-1.5 bg-[#ece6d6]/25 hover:bg-[#ece6d6]/40"
+                i === slide ? "bg-accent w-5" : "bg-paper/25 hover:bg-paper/40 w-1.5"
               }`}
             />
           ))}
