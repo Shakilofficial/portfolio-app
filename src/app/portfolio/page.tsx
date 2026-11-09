@@ -2,7 +2,7 @@ import { Suspense } from "react"
 
 import { ClientTrustList } from "@/components/ClientTrustList"
 import { PortfolioGallery } from "@/components/PortfolioGallery"
-import { getPortfolioItems, uniqueClientNames } from "@/lib/portfolio"
+import { getClientLogoNames, getPortfolioItems } from "@/lib/portfolio"
 
 import type { Metadata } from "next"
 
@@ -16,19 +16,25 @@ interface PortfolioPageProps {
   searchParams: Promise<{ item?: string | string[] }>
 }
 
-// Dynamic part (request-time search params + feed) lives inside Suspense so
+// Dynamic part (request-time search params + feeds) lives inside Suspense so
 // the page shell can prerender under cacheComponents. The CTA and client
-// list render here too, not in the static shell below, since the client
-// list needs the same feed fetch the gallery already makes.
+// list render here too, not in the static shell below, so they can share
+// this one Suspense boundary with the gallery.
 const GalleryLoader = async ({ searchParams }: PortfolioPageProps) => {
-  const [items, params] = await Promise.all([getPortfolioItems(), searchParams])
+  const [items, clientNames, params] = await Promise.all([
+    getPortfolioItems(),
+    getClientLogoNames(),
+    searchParams,
+  ])
   const item = Array.isArray(params.item) ? params.item[0] : params.item
 
   return (
     <>
       <PortfolioGallery items={items} initialOpenSlug={item} />
 
-      <div className="border-line mt-16 flex flex-col items-center gap-2 border-t pt-8 text-center md:mt-20">
+      <ClientTrustList names={clientNames} />
+
+      <div className="mt-10 flex flex-col items-center gap-2 text-center md:mt-12">
         <p className="text-paper/55 text-sm">Want work like this for your brand?</p>
         <a
           href="https://vizualgraphics.com/contact"
@@ -39,8 +45,6 @@ const GalleryLoader = async ({ searchParams }: PortfolioPageProps) => {
           Get in touch
         </a>
       </div>
-
-      <ClientTrustList names={uniqueClientNames(items)} />
     </>
   )
 }

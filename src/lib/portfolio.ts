@@ -1,5 +1,6 @@
-// Shared portfolio types + helpers. Data comes from the vizualgraphics
-// public feed: GET {NEXT_PUBLIC_API_URL}/api/portfolio/items (published only).
+// Shared portfolio types + helpers. Data comes from the vizualgraphics public
+// feeds: GET {NEXT_PUBLIC_API_URL}/api/portfolio/items and /api/client-logos
+// (both published-only).
 
 export interface PortfolioAsset {
   id: string
@@ -98,19 +99,30 @@ export const getPortfolioItems = async (): Promise<PortfolioItem[]> => {
   }
 }
 
-// Distinct client names across the feed, in first-appearance (feed sortOrder)
-// order — mirrors the gallery's own curation instead of reshuffling it
-// alphabetically.
-export const uniqueClientNames = (items: PortfolioItem[]): string[] => {
-  const seen = new Set<string>()
-  const names: string[] = []
-  for (const item of items) {
-    const name = item.clientName?.trim()
-    if (!name || seen.has(name)) continue
-    seen.add(name)
-    names.push(name)
+interface ClientLogoEntry {
+  id: string
+  name: string
+}
+
+// Dashboard-managed client logos (vizualgraphics' /dashboard/client-logos,
+// the same source as its own homepage trust wall) — published only, in the
+// dashboard's own sortOrder. Only `name` is used today (a plain text trust
+// list, no logos here), but the feed carries the full entry for later.
+export const getClientLogoNames = async (): Promise<string[]> => {
+  try {
+    const response = await fetch(`${API_URL}/api/client-logos`, {
+      next: { revalidate: 30 },
+    })
+    if (!response.ok) {
+      console.error("Failed to fetch client logos:", response.status)
+      return []
+    }
+    const body = (await response.json()) as { data?: ClientLogoEntry[] }
+    return (body.data ?? []).map((entry) => entry.name)
+  } catch (error) {
+    console.error("Error fetching client logos:", error)
+    return []
   }
-  return names
 }
 
 export const INDUSTRY_LABEL: Record<string, string> = {
