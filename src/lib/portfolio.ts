@@ -98,6 +98,21 @@ export const getPortfolioItems = async (): Promise<PortfolioItem[]> => {
   }
 }
 
+// Distinct client names across the feed, in first-appearance (feed sortOrder)
+// order — mirrors the gallery's own curation instead of reshuffling it
+// alphabetically.
+export const uniqueClientNames = (items: PortfolioItem[]): string[] => {
+  const seen = new Set<string>()
+  const names: string[] = []
+  for (const item of items) {
+    const name = item.clientName?.trim()
+    if (!name || seen.has(name)) continue
+    seen.add(name)
+    names.push(name)
+  }
+  return names
+}
+
 export const INDUSTRY_LABEL: Record<string, string> = {
   FASHION: "Fashion",
   ECOMMERCE: "E-commerce",

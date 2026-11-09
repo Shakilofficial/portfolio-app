@@ -40,6 +40,26 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </a>
         </div>
         {children}
+
+        <footer className="border-line mt-auto flex justify-center border-t py-6">
+          <a
+            href="https://vizuallabs.co/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Designed & developed by Vizuallabs.co — agency website"
+            className="group border-line hover:border-accent text-paper/55 hover:text-paper inline-flex items-center gap-2 rounded-full border py-1 pr-2.5 pl-3 transition-colors"
+          >
+            <span className="text-[10px]">Designed &amp; developed by</span>
+            <span aria-hidden className="bg-line h-3 w-px" />
+            <Image
+              src="/brand/vizuallabs-logo-white.png"
+              alt="Vizuallabs.co"
+              width={3000}
+              height={474}
+              className="h-2.5 w-auto opacity-80 transition-opacity group-hover:opacity-100"
+            />
+          </a>
+        </footer>
       </body>
     </html>
   )

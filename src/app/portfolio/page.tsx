@@ -1,7 +1,8 @@
 import { Suspense } from "react"
 
+import { ClientTrustList } from "@/components/ClientTrustList"
 import { PortfolioGallery } from "@/components/PortfolioGallery"
-import { getPortfolioItems } from "@/lib/portfolio"
+import { getPortfolioItems, uniqueClientNames } from "@/lib/portfolio"
 
 import type { Metadata } from "next"
 
@@ -16,11 +17,32 @@ interface PortfolioPageProps {
 }
 
 // Dynamic part (request-time search params + feed) lives inside Suspense so
-// the page shell can prerender under cacheComponents.
+// the page shell can prerender under cacheComponents. The CTA and client
+// list render here too, not in the static shell below, since the client
+// list needs the same feed fetch the gallery already makes.
 const GalleryLoader = async ({ searchParams }: PortfolioPageProps) => {
   const [items, params] = await Promise.all([getPortfolioItems(), searchParams])
   const item = Array.isArray(params.item) ? params.item[0] : params.item
-  return <PortfolioGallery items={items} initialOpenSlug={item} />
+
+  return (
+    <>
+      <PortfolioGallery items={items} initialOpenSlug={item} />
+
+      <div className="border-line mt-16 flex flex-col items-center gap-2 border-t pt-8 text-center md:mt-20">
+        <p className="text-paper/55 text-sm">Want work like this for your brand?</p>
+        <a
+          href="https://vizualgraphics.com/contact"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-accent hover:text-accent-hover text-sm font-medium underline underline-offset-4 transition-colors"
+        >
+          Get in touch
+        </a>
+      </div>
+
+      <ClientTrustList names={uniqueClientNames(items)} />
+    </>
+  )
 }
 
 const GallerySkeleton = () => (
@@ -48,23 +70,10 @@ const PortfolioPage = ({ searchParams }: PortfolioPageProps) => {
           </p>
         </header>
 
-        {/* Gallery */}
+        {/* Gallery, CTA and client trust list — one data fetch, inside Suspense */}
         <Suspense fallback={<GallerySkeleton />}>
           <GalleryLoader searchParams={searchParams} />
         </Suspense>
-
-        {/* Footer */}
-        <div className="border-line mt-16 flex flex-col items-center gap-2 border-t pt-8 text-center md:mt-20">
-          <p className="text-paper/55 text-sm">Want work like this for your brand?</p>
-          <a
-            href="https://vizualgraphics.com/contact"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-accent hover:text-accent-hover text-sm font-medium underline underline-offset-4 transition-colors"
-          >
-            Get in touch
-          </a>
-        </div>
       </div>
     </main>
   )
