@@ -16,6 +16,14 @@ const nextConfig: NextConfig = {
     ],
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 86400,
+    // The production VPS /etc/hosts loopback-routes vizualgraphics.com to
+    // 127.0.0.1 (same-box requests skip the public internet) — that trips
+    // Next's SSRF guard, which refuses to fetch a remote image whose host
+    // resolves to a private/loopback IP. Safe to allow here specifically
+    // because remotePatterns above still restricts the host to
+    // vizualgraphics.com's own /uploads/** — this doesn't open fetching to
+    // an arbitrary private address.
+    dangerouslyAllowLocalIP: true,
   },
   // Projects open in a dialog on /portfolio — old /portfolio/<slug> links
   // land on the gallery with that piece open (same as vizualgraphics /work).
