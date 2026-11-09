@@ -98,19 +98,24 @@ export const PortfolioDialog = ({ items, index, onClose, onNavigate }: Portfolio
         </p>
       )}
 
-      {/* Stage */}
+      {/* Stage — AnimatePresence in its default (sync) mode so the incoming
+          slide fades in while the outgoing one fades out, instead of
+          `mode="wait"`'s sequential exit-then-enter, which left a blank
+          beat between slides. Both are absolutely positioned so they
+          overlap during the crossfade instead of displacing each other. */}
       <div
-        className="relative flex h-full w-full items-center justify-center p-4 sm:p-10 lg:p-16"
+        className="relative flex h-full w-full items-center justify-center p-4 select-none [-webkit-touch-callout:none] sm:p-10 lg:p-16"
         onClick={(event) => event.stopPropagation()}
+        onContextMenu={(event) => event.preventDefault()}
       >
-        <AnimatePresence mode="wait" initial={false}>
+        <AnimatePresence initial={false}>
           <motion.div
             key={`${item.id}-${slide}`}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.35, ease: EASE_OUT }}
-            className="relative h-full w-full"
+            transition={{ duration: 0.3, ease: EASE_OUT }}
+            className="absolute inset-4 sm:inset-10 lg:inset-16"
           >
             {!current ? (
               <div className="text-paper/50 flex h-full items-center justify-center text-sm">
@@ -122,16 +127,21 @@ export const PortfolioDialog = ({ items, index, onClose, onNavigate }: Portfolio
                 src={current.url}
                 className="h-full w-full object-contain"
                 controls
+                controlsList="nodownload"
+                disablePictureInPicture
                 playsInline
+                onContextMenu={(event) => event.preventDefault()}
               />
             ) : (
               <Image
                 src={current.url}
                 alt={item.title}
                 fill
-                unoptimized
                 priority
+                draggable={false}
+                sizes="100vw"
                 className="object-contain"
+                onDragStart={(event) => event.preventDefault()}
               />
             )}
           </motion.div>

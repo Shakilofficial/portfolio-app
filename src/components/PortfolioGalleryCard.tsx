@@ -15,6 +15,7 @@ interface PortfolioGalleryCardProps {
 
 export const PortfolioGalleryCard = ({ item, onOpen }: PortfolioGalleryCardProps) => {
   const [failed, setFailed] = useState(false)
+  const [loaded, setLoaded] = useState(false)
   const cover = failed ? null : coverUrl(item)
   const mediaCount = item.imageUrls.length
 
@@ -22,10 +23,11 @@ export const PortfolioGalleryCard = ({ item, onOpen }: PortfolioGalleryCardProps
     <button
       type="button"
       onClick={onOpen}
+      onContextMenu={(e) => e.preventDefault()}
       data-testid="portfolio-card"
       data-slug={item.slug}
       aria-label={`Open ${item.title}`}
-      className="group bg-surface focus-visible:outline-accent relative block aspect-[4/5] w-full overflow-hidden text-left focus-visible:outline-2 focus-visible:outline-offset-2"
+      className="group bg-surface focus-visible:outline-accent relative block aspect-[4/5] w-full touch-manipulation overflow-hidden text-left select-none [-webkit-touch-callout:none] focus-visible:outline-2 focus-visible:outline-offset-2"
     >
       {cover && isVideo(cover) ? (
         <>
@@ -36,6 +38,9 @@ export const PortfolioGalleryCard = ({ item, onOpen }: PortfolioGalleryCardProps
             playsInline
             preload="metadata"
             onError={() => setFailed(true)}
+            onContextMenu={(e) => e.preventDefault()}
+            controlsList="nodownload"
+            disablePictureInPicture
           />
           <div className="absolute inset-0 flex items-center justify-center bg-black/10 transition-colors duration-300 group-hover:bg-black/20">
             <Play className="text-paper/90 h-10 w-10" strokeWidth={1.25} />
@@ -46,10 +51,13 @@ export const PortfolioGalleryCard = ({ item, onOpen }: PortfolioGalleryCardProps
           src={cover}
           alt={item.title}
           fill
-          unoptimized
+          draggable={false}
           sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-          className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+          className={`object-cover transition-[opacity,transform] duration-700 ease-out group-hover:scale-[1.04] ${loaded ? "opacity-100" : "opacity-0"}`}
+          onLoad={() => setLoaded(true)}
           onError={() => setFailed(true)}
+          onContextMenu={(e) => e.preventDefault()}
+          onDragStart={(e) => e.preventDefault()}
           priority={false}
         />
       ) : (

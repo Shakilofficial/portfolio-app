@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react"
 
 import { PortfolioDialog } from "./PortfolioDialog"
 import { PortfolioGalleryCard } from "./PortfolioGalleryCard"
+import { SecurityGuard } from "./SecurityGuard"
 
 import type { PortfolioItem } from "@/lib/portfolio"
 
@@ -62,6 +63,8 @@ export const PortfolioGallery = ({ items, initialOpenSlug }: PortfolioGalleryPro
 
   return (
     <>
+      <SecurityGuard />
+
       <div
         data-testid="portfolio-grid"
         className="grid grid-cols-2 gap-0.5 sm:grid-cols-3 lg:grid-cols-4"
