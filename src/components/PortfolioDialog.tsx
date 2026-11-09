@@ -34,6 +34,15 @@ export const PortfolioDialog = ({ items, index, onClose, onNavigate }: Portfolio
   const slides = item ? portfolioSlides(item) : []
   const slideCount = slides.length
   const current = slides[slide] ?? slides[0]
+  const prev = slides[slide - 1]
+  const next = slides[slide + 1]
+
+  const [loaded, setLoaded] = useState(false)
+  const [loadedFor, setLoadedFor] = useState(current?.url)
+  if (current?.url !== loadedFor) {
+    setLoadedFor(current?.url)
+    setLoaded(false)
+  }
 
   const goPrev = () => {
     if (slide > 0) setSlide((s) => s - 1)
@@ -133,19 +142,53 @@ export const PortfolioDialog = ({ items, index, onClose, onNavigate }: Portfolio
                 onContextMenu={(event) => event.preventDefault()}
               />
             ) : (
-              <Image
-                src={current.url}
-                alt={item.title}
-                fill
-                priority
-                draggable={false}
-                sizes="100vw"
-                className="object-contain"
-                onDragStart={(event) => event.preventDefault()}
-              />
+              <>
+                {!loaded && (
+                  <div className="bg-paper/5 absolute inset-0 animate-pulse" aria-hidden />
+                )}
+                <Image
+                  src={current.url}
+                  alt={item.title}
+                  fill
+                  priority
+                  draggable={false}
+                  sizes="100vw"
+                  className={`object-contain transition-opacity duration-300 ${loaded ? "opacity-100" : "opacity-0"}`}
+                  onLoad={() => setLoaded(true)}
+                  onDragStart={(event) => event.preventDefault()}
+                />
+              </>
             )}
           </motion.div>
         </AnimatePresence>
+
+        {/* Same-geometry, invisible preload of the neighbouring slides —
+            kept at the real stage size (not display:none) so the browser's
+            sizes="100vw" srcset pick matches exactly what Next/Prev will
+            actually show, so that image is already cached by the time the
+            user clicks instead of starting the fetch on click. */}
+        {prev?.kind === "image" && (
+          <Image
+            key={`prefetch-prev-${prev.url}`}
+            src={prev.url}
+            alt=""
+            fill
+            sizes="100vw"
+            className="pointer-events-none absolute inset-4 object-contain opacity-0 sm:inset-10 lg:inset-16"
+            aria-hidden
+          />
+        )}
+        {next?.kind === "image" && (
+          <Image
+            key={`prefetch-next-${next.url}`}
+            src={next.url}
+            alt=""
+            fill
+            sizes="100vw"
+            className="pointer-events-none absolute inset-4 object-contain opacity-0 sm:inset-10 lg:inset-16"
+            aria-hidden
+          />
+        )}
 
         {(hasPrev || slide > 0) && (
           <button
