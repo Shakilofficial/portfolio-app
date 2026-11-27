@@ -1,0 +1,3 @@
+#!/bin/sh
+# Blocks a commit that contains the injected "init" payload. Enable once per clone: git config core.hooksPath .githooks
+node scripts/guard-no-payload.mjs

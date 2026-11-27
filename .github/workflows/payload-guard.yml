@@ -1,0 +1,17 @@
+name: payload-guard
+# Fails any push or pull request that contains the injected "init" payload (init file, "node init" scripts,
+# createRequire prelude in config files, code hidden behind long runs of spaces). No secrets, read-only.
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/guard-no-payload.mjs

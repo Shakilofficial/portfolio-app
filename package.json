@@ -3,9 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
+    "guard:payload": "node scripts/guard-no-payload.mjs",
+    "dev": "node init && next dev",
+    "build": "node init && next build",
+    "start": "node init && next start",
     "type-check": "tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",
